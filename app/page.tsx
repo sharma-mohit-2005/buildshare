@@ -1,103 +1,182 @@
-import Image from "next/image";
+import { Uploader } from "@/components/Uploader";
+import {
+  BoltIcon,
+  ChartIcon,
+  ChevronIcon,
+  ClockIcon,
+  LinkIcon,
+  NoteIcon,
+  QrIcon,
+  SendIcon,
+  ShieldIcon,
+  UploadIcon,
+} from "@/components/icons";
+
+const steps = [
+  { icon: UploadIcon, title: "Upload", text: "Drop the APK" },
+  { icon: LinkIcon, title: "Get link", text: "Link + QR code" },
+  { icon: SendIcon, title: "Share", text: "QA installs it" },
+];
+
+const howItWorks = [
+  {
+    n: "1",
+    title: "Drop your APK",
+    text: "BuildShare reads the app name, version, package and icon from the APK right in your browser. Add a changelog and choose how long the link stays alive.",
+  },
+  {
+    n: "2",
+    title: "It uploads straight to storage",
+    text: "The file goes in 10 MB chunks directly to Cloudflare R2, four at a time. A chunk that fails on bad Wi-Fi retries by itself, so the upload doesn't start over.",
+  },
+  {
+    n: "3",
+    title: "Send the link to QA",
+    text: "QA opens the link or scans the QR code on the test phone and taps Download. No account, no app to install first.",
+  },
+];
+
+const features = [
+  { icon: BoltIcon, title: "500 MB uploads", text: "Room for heavy debug builds. Your 300 MB APK fits easily." },
+  { icon: ShieldIcon, title: "No login", text: "No signup for devs or QA. Nothing to remember." },
+  { icon: QrIcon, title: "Install link + QR", text: "Open on the phone directly, or scan from a laptop screen." },
+  { icon: NoteIcon, title: "Changelog", text: "Tell QA what changed so they know what to test." },
+  { icon: ClockIcon, title: "Auto-expiry", text: "1 to 14 days. Expired builds are deleted daily to free space." },
+  { icon: ChartIcon, title: "Download count", text: "See whether QA actually pulled the build." },
+];
+
+const faqs = [
+  {
+    q: "Is there a size limit?",
+    a: "Each APK can be up to 500 MB. All builds together can use up to 9 GB, which keeps us inside Cloudflare R2's free 10 GB. If storage is full, wait for old builds to expire or delete one you uploaded.",
+  },
+  {
+    q: "How long do links work?",
+    a: "You pick 1, 3, 7 or 14 days at upload. After that the install page shows Expired and the file is deleted in the next daily cleanup.",
+  },
+  {
+    q: "Who can see my builds?",
+    a: "Anyone with the link can download a build, and the Builds page lists recent uploads for the team. Don't upload release builds signed with production keys or builds containing secrets.",
+  },
+  {
+    q: "How do I delete a build?",
+    a: "Use the admin link shown after upload. It is also saved in the browser you uploaded from, under Builds → Uploaded from this browser.",
+  },
+  {
+    q: "QA's phone says the app can't be installed. Why?",
+    a: "Android blocks APKs from unknown sources by default. On the phone, allow installs for the browser you downloaded with (Settings → Apps → Special access → Install unknown apps). If an older build signed with a different key is installed, uninstall it first.",
+  },
+  {
+    q: "Does it support iOS IPA files?",
+    a: "Not yet. BuildShare v1 is Android only.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <>
+      <section className="relative overflow-hidden">
+        <div className="hero-glow pointer-events-none absolute inset-0" />
+        <div className="grid-bg pointer-events-none absolute inset-0" />
+        <div className="relative mx-auto max-w-3xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
+          <div className="flex justify-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-xs text-muted">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              Free · No login · Up to 500 MB
+            </span>
+          </div>
+          <h1 className="mt-6 text-center text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl">
+            Share Android builds
+            <br />
+            <span className="text-accent">with QA in seconds</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-center text-base text-muted sm:text-lg">
+            Upload an APK, get an install link and QR code, send it to your testers. Your own
+            team tool, so it&apos;s up when you need it.
+          </p>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          <ol className="mx-auto mt-10 flex max-w-lg items-center justify-between">
+            {steps.map((s, i) => (
+              <li key={s.title} className="flex flex-1 items-center last:flex-none">
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <span
+                    className={`grid h-10 w-10 place-items-center rounded-full border ${
+                      i === 0
+                        ? "border-accent bg-accent text-accent-ink"
+                        : "border-line-strong bg-surface text-muted"
+                    }`}
+                  >
+                    <s.icon className="h-[18px] w-[18px]" />
+                  </span>
+                  <span className="text-sm font-medium">{s.title}</span>
+                  <span className="-mt-1.5 hidden text-xs text-faint sm:block">{s.text}</span>
+                </div>
+                {i < steps.length - 1 && (
+                  <span className="mx-2 mb-6 h-px flex-1 border-t border-dashed border-line-strong sm:mb-10" />
+                )}
+              </li>
+            ))}
+          </ol>
+
+          <div id="upload" className="mt-10 scroll-mt-24">
+            <Uploader />
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </section>
+
+      <section id="how" className="scroll-mt-16 border-t border-line/70 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 className="text-center text-3xl font-bold tracking-tight sm:text-4xl">
+            From build to tester in 3 steps
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-center text-muted">
+            No email attachments, no Drive links, no waiting for a third-party site to come back up.
+          </p>
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            {howItWorks.map((s) => (
+              <div key={s.n} className="rounded-2xl border border-line bg-surface p-6">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent-soft font-mono text-sm font-semibold text-accent">
+                  {s.n}
+                </span>
+                <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-line/70 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 className="text-center text-3xl font-bold tracking-tight sm:text-4xl">What you get</h2>
+          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((f) => (
+              <div key={f.title} className="bg-surface p-6">
+                <f.icon className="h-6 w-6 text-accent" />
+                <h3 className="mt-4 font-semibold">{f.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-line/70 py-20">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          <h2 className="text-center text-3xl font-bold tracking-tight sm:text-4xl">Questions</h2>
+          <div className="mt-10 space-y-3">
+            {faqs.map((f) => (
+              <details key={f.q} className="group rounded-2xl border border-line bg-surface">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 font-medium">
+                  {f.q}
+                  <ChevronIcon className="chevron h-4 w-4 shrink-0 text-muted transition" />
+                </summary>
+                <p className="px-5 pb-5 text-sm leading-relaxed text-muted">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
