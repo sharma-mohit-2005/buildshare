@@ -136,7 +136,7 @@ export function Uploader() {
   }
 
   return (
-    <div className="rounded-3xl border border-line bg-surface/90 p-3 shadow-2xl shadow-black/40 backdrop-blur sm:p-4">
+    <div className="rounded-[28px] border border-line bg-surface p-3 shadow-[0_30px_60px_-30px_rgb(20_19_30/0.35)] sm:p-4">
       <input
         ref={inputRef}
         type="file"
@@ -166,12 +166,12 @@ export function Uploader() {
             dragging ? "bg-accent-soft" : "hover:bg-surface-2/60"
           }`}
         >
-          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-accent-soft text-accent">
+          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-ink text-cream">
             <AndroidIcon className="h-8 w-8" />
           </span>
           <p className="mt-5 text-lg font-semibold">Drag and drop your .apk here</p>
           <p className="mt-1.5 text-sm text-muted">or click to browse · up to {formatBytes(MAX_FILE_SIZE)}</p>
-          <span className="mt-6 inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink">
+          <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink">
             <UploadIcon className="h-4 w-4" /> Browse APK file
           </span>
         </div>
@@ -216,10 +216,10 @@ export function Uploader() {
                       key={d}
                       type="button"
                       onClick={() => setExpiresDays(d)}
-                      className={`rounded-xl border px-2 py-2.5 text-sm font-medium transition ${
+                      className={`rounded-full border px-2 py-2.5 text-sm font-semibold transition ${
                         expiresDays === d
-                          ? "border-accent bg-accent-soft text-accent"
-                          : "border-line bg-bg text-muted hover:border-line-strong hover:text-text"
+                          ? "border-ink bg-ink text-cream"
+                          : "border-line bg-surface text-muted hover:border-line-strong hover:text-text"
                       }`}
                     >
                       {d} {d === 1 ? "day" : "days"}
@@ -232,14 +232,14 @@ export function Uploader() {
                 <button
                   type="button"
                   onClick={reset}
-                  className="rounded-xl border border-line px-4 py-3 text-sm font-medium text-muted transition hover:bg-surface-2 hover:text-text"
+                  className="rounded-full border border-line px-4 py-3 text-sm font-medium text-muted transition hover:bg-surface-2 hover:text-text"
                 >
                   Choose another file
                 </button>
                 <button
                   type="button"
                   onClick={() => startUpload(phase.file, phase.info)}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-accent-ink transition hover:bg-accent-strong"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-ink transition hover:bg-accent-strong"
                 >
                   <UploadIcon className="h-4 w-4" /> Upload and get link
                 </button>
@@ -276,7 +276,7 @@ export function Uploader() {
             <button
               type="button"
               onClick={reset}
-              className="rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text"
+              className="rounded-full border border-line px-4 py-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text"
             >
               Start over
             </button>
@@ -284,7 +284,7 @@ export function Uploader() {
               <button
                 type="button"
                 onClick={() => startUpload(phase.file!, phase.info ?? null)}
-                className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink hover:bg-accent-strong"
+                className="rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink hover:bg-accent-strong"
               >
                 Retry upload
               </button>
@@ -305,7 +305,7 @@ function FileSummary({ file, info }: { file: File; info: ApkInfo | null }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate text-base font-semibold">{name}</span>
           {info?.versionName && (
-            <span className="rounded-md bg-accent-soft px-2 py-0.5 font-mono text-xs text-accent">
+            <span className="rounded-full bg-lav px-2.5 py-0.5 font-mono text-xs font-semibold text-lav-ink">
               v{info.versionName}
               {info.versionCode ? ` (${info.versionCode})` : ""}
             </span>
@@ -409,14 +409,14 @@ function Result({
             <div className="flex flex-wrap gap-2 pt-1">
               <Link
                 href={`/b/${id}`}
-                className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink hover:bg-accent-strong"
+                className="rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink hover:bg-accent-strong"
               >
                 Open install page
               </Link>
               <button
                 type="button"
                 onClick={onAnother}
-                className="rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text"
+                className="rounded-full border border-line px-4 py-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text"
               >
                 Upload another build
               </button>

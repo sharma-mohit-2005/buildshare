@@ -13,7 +13,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
       <button
         type="button"
         onClick={reset}
-        className="mt-8 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink"
+        className="mt-8 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink"
       >
         Try again
       </button>

@@ -59,7 +59,7 @@ export default async function BuildsPage() {
             <p className="mt-1 text-sm text-muted">Upload an APK and it will show up here.</p>
             <Link
               href="/#upload"
-              className="mt-6 inline-block rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink"
+              className="mt-6 inline-block rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink"
             >
               Upload APK
             </Link>
@@ -77,7 +77,7 @@ export default async function BuildsPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate font-semibold">{b.appName}</span>
                       {b.versionName && (
-                        <span className="rounded-md bg-accent-soft px-1.5 py-0.5 font-mono text-xs text-accent">
+                        <span className="rounded-full bg-lav px-2.5 py-0.5 font-mono text-xs font-semibold text-lav-ink">
                           v{b.versionName}
                         </span>
                       )}

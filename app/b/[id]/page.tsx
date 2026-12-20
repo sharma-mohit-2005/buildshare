@@ -47,7 +47,7 @@ export default async function InstallPage({ params, searchParams }: Props) {
         </p>
         <Link
           href="/builds"
-          className="mt-8 inline-block rounded-xl border border-line px-4 py-2.5 text-sm font-medium hover:bg-surface-2"
+          className="mt-8 inline-block rounded-full border border-line px-4 py-2.5 text-sm font-medium hover:bg-surface-2"
         >
           See recent builds
         </Link>
@@ -67,7 +67,6 @@ export default async function InstallPage({ params, searchParams }: Props) {
 
   return (
     <div className="relative">
-      <div className="hero-glow pointer-events-none absolute inset-x-0 top-0 h-96" />
       <div className="relative mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
           <div className="rounded-3xl border border-line bg-surface p-5 sm:p-7">
@@ -77,12 +76,12 @@ export default async function InstallPage({ params, searchParams }: Props) {
                 <h1 className="truncate text-2xl font-bold tracking-tight">{meta.appName}</h1>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   {meta.versionName && (
-                    <span className="rounded-md bg-accent-soft px-2 py-0.5 font-mono text-xs text-accent">
+                    <span className="rounded-full bg-lav px-2.5 py-0.5 font-mono text-xs font-semibold text-lav-ink">
                       v{meta.versionName}
                     </span>
                   )}
-                  <span className="rounded-md bg-surface-2 px-2 py-0.5 text-xs text-muted">Android</span>
-                  <span className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-2 py-0.5 text-xs text-muted">
+                  <span className="rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold text-sand-ink">Android</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold text-sand-ink">
                     <ClockIcon className="h-3 w-3" /> {formatTimeLeft(meta.expiresAt)}
                   </span>
                 </div>
@@ -91,7 +90,7 @@ export default async function InstallPage({ params, searchParams }: Props) {
 
             <a
               href={`/api/b/${meta.id}/download`}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-4 text-base font-semibold text-accent-ink transition hover:bg-accent-strong"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-base font-semibold text-accent-ink transition hover:bg-accent-strong"
             >
               <DownloadIcon /> Download APK · {formatBytes(meta.size)}
             </a>

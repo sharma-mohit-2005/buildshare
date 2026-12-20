@@ -57,7 +57,7 @@ Open http://localhost:3000.
 
 ### 3. Deploy to Vercel
 1. Push this folder to a GitHub repo and import it at vercel.com/new. Alternatively, run `npx vercel` in this folder.
-2. In **Project → Settings → Environment Variables**, add `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` and `CRON_SECRET` (any long random string).
+2. In **Project → Settings → Environment Variables**, add `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `CRON_SECRET` (any long random string) and `ADMIN_PASSWORD` (for the super-admin page at `/admin`).
 3. Redeploy. Then add the final `https://….vercel.app` URL to the bucket's CORS `AllowedOrigins`.
 
 ## Notes

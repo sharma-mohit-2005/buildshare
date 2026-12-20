@@ -1,28 +1,41 @@
 @import "tailwindcss";
 
+/* Warm editorial theme: cream paper, dark ink, one red-orange accent. */
 @theme {
-  --color-bg: #0a0c11;
-  --color-surface: #11141b;
-  --color-surface-2: #171b24;
-  --color-line: #252a36;
-  --color-line-strong: #343a4a;
-  --color-text: #eceef3;
-  --color-muted: #8d95a8;
-  --color-faint: #5d6476;
-  --color-accent: #3ddc84;
-  --color-accent-strong: #2bc06f;
-  --color-accent-ink: #04210f;
-  --color-accent-soft: rgb(61 220 132 / 0.12);
-  --color-danger: #f87171;
-  --color-danger-soft: rgb(248 113 113 / 0.12);
-  --color-warn: #fbbf24;
+  --color-bg: #f2e7cc;
+  --color-surface: #fbf5e4;
+  --color-surface-2: #f6ecd2;
+  --color-line: #e2d3ab;
+  --color-line-strong: #cbb88a;
+  --color-text: #14131e;
+  --color-muted: #5f5a6a;
+  --color-faint: #8a8373;
+  --color-ink: #14131e;
+  --color-cream: #f2e7cc;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-accent: #eb2d10;
+  --color-accent-strong: #c9240b;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: rgb(235 45 16 / 0.09);
+
+  --color-lav: #ddd5fa;
+  --color-lav-ink: #4a36b3;
+  --color-sand: #eadbb5;
+  --color-sand-ink: #6a5626;
+  --color-mint: #cfe9d4;
+  --color-mint-ink: #1f6b3a;
+
+  --color-danger: #b42318;
+  --color-danger-soft: rgb(180 35 24 / 0.07);
+  --color-warn: #d97706;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Menlo, monospace;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
 }
 
@@ -30,31 +43,45 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
+  font-size: 15px;
   min-height: 100dvh;
 }
 
-/* Soft glow behind the hero, like the reference sites, in our own green. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+/* Soft warm glow and faint ink grid behind the hero. */
 .hero-glow {
   background:
-    radial-gradient(60% 50% at 50% 0%, rgb(61 220 132 / 0.16), transparent 70%),
-    radial-gradient(40% 40% at 85% 10%, rgb(56 189 248 / 0.08), transparent 70%);
+    radial-gradient(60% 55% at 50% 0%, rgb(235 45 16 / 0.12), transparent 70%),
+    radial-gradient(40% 45% at 88% 12%, rgb(155 135 245 / 0.16), transparent 70%),
+    radial-gradient(35% 40% at 10% 20%, rgb(255 255 255 / 0.5), transparent 70%);
 }
 
 .grid-bg {
   background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgb(20 19 30 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(20 19 30 / 0.05) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(70% 60% at 50% 0%, black, transparent 75%);
 }
 
 .dropzone-border {
-  background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='18' ry='18' stroke='%23343A4AFF' stroke-width='2' stroke-dasharray='8%2c 8' stroke-linecap='round'/%3e%3c/svg%3e");
-  border-radius: 18px;
+  background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='22' ry='22' stroke='%23CBB88AFF' stroke-width='2' stroke-dasharray='9%2c 9' stroke-linecap='round'/%3e%3c/svg%3e");
+  border-radius: 22px;
 }
 
 .dropzone-border[data-active="true"] {
-  background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='18' ry='18' stroke='%233DDC84FF' stroke-width='2' stroke-dasharray='8%2c 8' stroke-linecap='round'/%3e%3c/svg%3e");
+  background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='22' ry='22' stroke='%23EB2D10FF' stroke-width='2' stroke-dasharray='9%2c 9' stroke-linecap='round'/%3e%3c/svg%3e");
 }
 
 details > summary {
@@ -74,13 +101,18 @@ details[open] .chevron {
 .progress-stripes {
   background-image: linear-gradient(
     45deg,
-    rgb(255 255 255 / 0.18) 25%,
+    rgb(255 255 255 / 0.22) 25%,
     transparent 25%,
     transparent 50%,
-    rgb(255 255 255 / 0.18) 50%,
-    rgb(255 255 255 / 0.18) 75%,
+    rgb(255 255 255 / 0.22) 50%,
+    rgb(255 255 255 / 0.22) 75%,
     transparent 75%
   );
   background-size: 28px 28px;
   animation: stripes 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-stripes { animation: none; }
+  html { scroll-behavior: auto; }
 }

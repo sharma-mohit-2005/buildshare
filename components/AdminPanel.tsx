@@ -44,14 +44,14 @@ export function AdminPanel({ id, tokenFromUrl }: { id: string; tokenFromUrl: str
             <button
               type="button"
               onClick={() => setState("idle")}
-              className="rounded-lg border border-line px-3 py-2 text-sm text-muted hover:text-text"
+              className="rounded-full border border-line px-3 py-2 text-sm text-muted hover:text-text"
             >
               Keep it
             </button>
             <button
               type="button"
               onClick={remove}
-              className="rounded-lg bg-danger px-3 py-2 text-sm font-semibold text-bg"
+              className="rounded-full bg-danger px-4 py-2 text-sm font-semibold text-white"
             >
               Yes, delete
             </button>
@@ -61,7 +61,7 @@ export function AdminPanel({ id, tokenFromUrl }: { id: string; tokenFromUrl: str
             type="button"
             disabled={state === "deleting"}
             onClick={() => setState("confirm")}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 px-3 py-2 text-sm font-medium text-danger hover:bg-danger/10 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-danger/40 px-3 py-2 text-sm font-medium text-danger hover:bg-danger/10 disabled:opacity-60"
           >
             <TrashIcon /> {state === "deleting" ? "Deleting…" : "Delete build"}
           </button>

@@ -80,7 +80,7 @@ export default function Home() {
         <div className="grid-bg pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-3xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
           <div className="flex justify-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-xs text-muted">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               Free · No login · Up to 500 MB
             </span>
@@ -88,9 +88,21 @@ export default function Home() {
           <h1 className="mt-6 text-center text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl">
             Share Android builds
             <br />
-            <span className="text-accent">with QA in seconds</span>
+            with QA{" "}
+            <span className="relative inline-block whitespace-nowrap text-accent">
+              in seconds
+              <svg
+                viewBox="0 0 220 12"
+                className="absolute -bottom-2 left-0 h-3 w-full"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M2 9C60 3 150 2 218 7" stroke="currentColor" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+              </svg>
+            </span>
+            .
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-center text-base text-muted sm:text-lg">
+          <p className="mx-auto mt-7 max-w-xl text-center text-base text-muted sm:text-lg">
             Upload an APK, get an install link and QR code, send it to your testers. Your own
             team tool, so it&apos;s up when you need it.
           </p>
@@ -124,7 +136,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how" className="scroll-mt-16 border-t border-line/70 py-20">
+      <section id="how" className="scroll-mt-16 border-t border-line py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="text-center text-3xl font-bold tracking-tight sm:text-4xl">
             From build to tester in 3 steps
@@ -134,8 +146,8 @@ export default function Home() {
           </p>
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {howItWorks.map((s) => (
-              <div key={s.n} className="rounded-2xl border border-line bg-surface p-6">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent-soft font-mono text-sm font-semibold text-accent">
+              <div key={s.n} className="rounded-3xl border border-line bg-surface p-6">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-ink font-display text-lg font-bold text-cream">
                   {s.n}
                 </span>
                 <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
@@ -146,10 +158,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-t border-line/70 py-20">
+      <section className="border-t border-line py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="text-center text-3xl font-bold tracking-tight sm:text-4xl">What you get</h2>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => (
               <div key={f.title} className="bg-surface p-6">
                 <f.icon className="h-6 w-6 text-accent" />
@@ -161,12 +173,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-t border-line/70 py-20">
+      <section className="border-t border-line py-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <h2 className="text-center text-3xl font-bold tracking-tight sm:text-4xl">Questions</h2>
           <div className="mt-10 space-y-3">
             {faqs.map((f) => (
-              <details key={f.q} className="group rounded-2xl border border-line bg-surface">
+              <details key={f.q} className="group rounded-3xl border border-line bg-surface">
                 <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 font-medium">
                   {f.q}
                   <ChevronIcon className="chevron h-4 w-4 shrink-0 text-muted transition" />

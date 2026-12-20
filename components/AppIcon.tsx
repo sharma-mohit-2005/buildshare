@@ -24,7 +24,7 @@ export function AppIcon({
   return (
     <span
       style={style}
-      className="grid shrink-0 place-items-center border border-line bg-accent-soft text-accent"
+      className="grid shrink-0 place-items-center bg-ink text-cream"
     >
       <AndroidIcon className="h-1/2 w-1/2" />
     </span>

@@ -24,7 +24,7 @@ export function MyUploads({ liveIds }: { liveIds: string[] }) {
             className="rounded-xl border border-line bg-surface px-3.5 py-2 text-sm hover:border-line-strong"
           >
             {u.appName}
-            {u.versionName ? <span className="ml-1.5 font-mono text-xs text-accent">v{u.versionName}</span> : null}
+            {u.versionName ? <span className="ml-1.5 font-mono text-xs font-semibold text-lav-ink">v{u.versionName}</span> : null}
             <span className="ml-2 text-xs text-faint">manage</span>
           </Link>
         ))}
