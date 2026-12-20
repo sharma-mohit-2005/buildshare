@@ -15,12 +15,25 @@ function requireEnv(name: string): string {
   return value;
 }
 
+/**
+ * Accepts the bare 32-character account ID or the full S3 endpoint
+ * (https://<id>.r2.cloudflarestorage.com), since both are shown in the dashboard.
+ */
+function accountId(): string {
+  const raw = requireEnv("R2_ACCOUNT_ID").trim();
+  const match = raw.match(/[0-9a-f]{32}/i);
+  if (!match) throw new Error("Missing env var R2_ACCOUNT_ID in the expected form (32-character ID).");
+  return match[0].toLowerCase();
+}
+
 /** S3-compatible client pointed at Cloudflare R2. */
 export function r2(): S3Client {
   if (!client) {
     client = new S3Client({
       region: "auto",
-      endpoint: `https://${requireEnv("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`,
+      endpoint: `https://${accountId()}.r2.cloudflarestorage.com`,
+      // Bucket in the path, not the hostname; works with every R2 endpoint form.
+      forcePathStyle: true,
       credentials: {
         accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),
         secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),

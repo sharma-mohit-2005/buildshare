@@ -37,7 +37,7 @@ export function formatTimeLeft(expiresAt: string, now = Date.now()): string {
   const hours = Math.floor(ms / 3_600_000);
   if (hours < 1) return `${Math.max(1, Math.floor(ms / 60_000))} min left`;
   if (hours < 48) return `${hours} h left`;
-  return `${Math.floor(hours / 24)} days left`;
+  return `${Math.round(hours / 24)} days left`;
 }
 
 export function timeAgo(iso: string, now = Date.now()): string {
