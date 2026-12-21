@@ -189,7 +189,7 @@ export function AdminDashboard({ builds }: { builds: PublicBuild[] }) {
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                   <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <AppIcon src={b.iconDataUrl} name={b.appName} size={52} />
+                    <AppIcon src={b.iconDataUrl} name={b.appName} size={52} platform={b.platform ?? "android"} />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <Link href={`/b/${b.id}`} className="truncate font-semibold hover:underline">
@@ -201,6 +201,9 @@ export function AdminDashboard({ builds }: { builds: PublicBuild[] }) {
                             {b.versionCode ? ` (${b.versionCode})` : ""}
                           </span>
                         )}
+                        <span className="rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold text-sand-ink">
+                          {b.platform === "ios" ? "iOS" : "Android"}
+                        </span>
                         {expired && (
                           <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
                             Expired

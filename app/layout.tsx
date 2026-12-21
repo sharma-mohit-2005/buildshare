@@ -10,7 +10,7 @@ const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], 
 export const metadata: Metadata = {
   title: { default: "BuildShare: share APK builds with QA", template: "%s · BuildShare" },
   description:
-    "Upload an Android APK up to 500 MB, get an install link and QR code, and send it to QA. No login.",
+    "Upload an Android APK or iOS IPA up to 500 MB, get an install link and QR code, and send it to QA. No login.",
   robots: { index: false, follow: false },
 };
 

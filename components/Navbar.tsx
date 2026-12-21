@@ -25,7 +25,7 @@ export function Navbar() {
             href="/#upload"
             className="ml-1 rounded-full bg-accent px-4 py-2 font-semibold text-white transition hover:bg-accent-strong"
           >
-            Upload APK
+            Upload build
           </Link>
         </div>
       </nav>

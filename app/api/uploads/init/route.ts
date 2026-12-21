@@ -11,13 +11,14 @@ import {
   formatBytes,
 } from "@/lib/limits";
 import { listBuilds, newId, pendingKey, safeFileName, type PendingUpload } from "@/lib/meta";
+import { PLATFORMS, platformOf } from "@/lib/platform";
 import { bucket, putJson, r2 } from "@/lib/r2";
 
 export const runtime = "nodejs";
 
 /**
  * Starts a multipart upload and returns one presigned PUT URL per part.
- * The APK goes straight from the browser to R2; it never passes through Vercel
+ * The APK/IPA goes straight from the browser to R2; it never passes through Vercel
  * (Vercel Functions reject request bodies over 4.5 MB).
  */
 export const POST = withErrors(async function POST(req: Request) {
@@ -33,8 +34,9 @@ export const POST = withErrors(async function POST(req: Request) {
     ? (body!.expiresDays as number)
     : DEFAULT_EXPIRY_DAYS;
 
-  if (!/\.apk$/i.test(fileName)) {
-    return error("Only .apk files are supported.", 400);
+  const platform = platformOf(fileName);
+  if (!platform) {
+    return error("Only .apk (Android) and .ipa (iOS) files are supported.", 400);
   }
   if (!Number.isInteger(size) || size <= 0) {
     return error("Invalid file size.", 400);
@@ -59,7 +61,7 @@ export const POST = withErrors(async function POST(req: Request) {
     new CreateMultipartUploadCommand({
       Bucket: bucket(),
       Key: apkKey,
-      ContentType: "application/vnd.android.package-archive",
+      ContentType: PLATFORMS[platform].contentType,
       ContentDisposition: `attachment; filename="${cleanName}"`,
     }),
   );
@@ -80,6 +82,7 @@ export const POST = withErrors(async function POST(req: Request) {
     id,
     uploadId: UploadId,
     apkKey,
+    platform,
     fileName: cleanName,
     size,
     expiresDays,

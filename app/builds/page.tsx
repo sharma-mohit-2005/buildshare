@@ -72,7 +72,7 @@ export default async function BuildsPage() {
                   href={`/b/${b.id}`}
                   className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition hover:border-line-strong hover:bg-surface-2"
                 >
-                  <AppIcon src={b.iconDataUrl} name={b.appName} size={48} />
+                  <AppIcon src={b.iconDataUrl} name={b.appName} size={48} platform={b.platform ?? "android"} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate font-semibold">{b.appName}</span>
