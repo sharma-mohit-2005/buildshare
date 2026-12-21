@@ -27,8 +27,16 @@ type Phase =
   | { kind: "done"; id: string; adminToken: string; appName: string; versionName: string | null }
   | { kind: "error"; message: string; file?: File; info?: ApkInfo | null };
 
-export function Uploader() {
+/** 1 = choosing/uploading the file, 2 = creating the link, 3 = link ready to share. */
+export type UploadStage = 1 | 2 | 3;
+
+export function Uploader({ onStageChange }: { onStageChange?: (stage: UploadStage) => void } = {}) {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
+
+  useEffect(() => {
+    const stage: UploadStage = phase.kind === "done" ? 3 : phase.kind === "finishing" ? 2 : 1;
+    onStageChange?.(stage);
+  }, [phase.kind, onStageChange]);
   const [dragging, setDragging] = useState(false);
   const [changelog, setChangelog] = useState("");
   const [expiresDays, setExpiresDays] = useState<number>(DEFAULT_EXPIRY_DAYS);
@@ -136,7 +144,9 @@ export function Uploader() {
   }
 
   return (
-    <div className="rounded-[28px] border border-line bg-surface p-3 shadow-[0_30px_60px_-30px_rgb(20_19_30/0.35)] sm:p-4">
+    <div className="relative rounded-[28px] border border-line bg-surface p-3 shadow-[0_30px_60px_-30px_rgb(20_19_30/0.35)] sm:p-4">
+      <span className="beam" aria-hidden="true" />
+      <span className="beam beam-slow" aria-hidden="true" />
       <input
         ref={inputRef}
         type="file"
@@ -162,11 +172,12 @@ export function Uploader() {
             setDragging(false);
             pickFile(e.dataTransfer.files?.[0]);
           }}
-          className={`dropzone-border flex cursor-pointer flex-col items-center justify-center px-6 py-14 text-center transition sm:py-16 ${
+          className={`group dropzone-border relative isolate flex cursor-pointer flex-col items-center justify-center overflow-hidden px-6 py-14 text-center transition sm:py-16 ${
             dragging ? "bg-accent-soft" : "hover:bg-surface-2/60"
           }`}
         >
-          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-ink text-cream">
+          <span className="dots-bg pointer-events-none absolute inset-2 -z-10 rounded-[18px] [mask-image:radial-gradient(70%_70%_at_50%_50%,black,transparent)]" aria-hidden="true" />
+          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-ink text-cream shadow-[0_10px_24px_-10px_rgb(20_19_30/0.6)] transition group-hover:-translate-y-0.5">
             <AndroidIcon className="h-8 w-8" />
           </span>
           <p className="mt-5 text-lg font-semibold">Drag and drop your .apk here</p>

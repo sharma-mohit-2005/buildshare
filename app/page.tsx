@@ -1,22 +1,13 @@
-import { Uploader } from "@/components/Uploader";
+import { HeroUpload } from "@/components/hero/HeroUpload";
 import {
   BoltIcon,
   ChartIcon,
   ChevronIcon,
   ClockIcon,
-  LinkIcon,
   NoteIcon,
   QrIcon,
-  SendIcon,
   ShieldIcon,
-  UploadIcon,
 } from "@/components/icons";
-
-const steps = [
-  { icon: UploadIcon, title: "Upload", text: "Drop the APK" },
-  { icon: LinkIcon, title: "Get link", text: "Link + QR code" },
-  { icon: SendIcon, title: "Share", text: "QA installs it" },
-];
 
 const howItWorks = [
   {
@@ -78,7 +69,7 @@ export default function Home() {
       <section className="relative overflow-hidden">
         <div className="hero-glow pointer-events-none absolute inset-0" />
         <div className="grid-bg pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto max-w-3xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
+        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
           <div className="flex justify-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -90,10 +81,10 @@ export default function Home() {
             <br />
             with QA{" "}
             <span className="relative inline-block whitespace-nowrap text-accent">
-              in seconds
+              <span className="text-shine">in seconds</span>
               <svg
                 viewBox="0 0 220 12"
-                className="absolute -bottom-2 left-0 h-3 w-full"
+                className="absolute -bottom-2 left-0 h-3 w-full text-accent"
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
@@ -107,31 +98,8 @@ export default function Home() {
             team tool, so it&apos;s up when you need it.
           </p>
 
-          <ol className="mx-auto mt-10 flex max-w-lg items-center justify-between">
-            {steps.map((s, i) => (
-              <li key={s.title} className="flex flex-1 items-center last:flex-none">
-                <div className="flex flex-col items-center gap-2 text-center">
-                  <span
-                    className={`grid h-10 w-10 place-items-center rounded-full border ${
-                      i === 0
-                        ? "border-accent bg-accent text-accent-ink"
-                        : "border-line-strong bg-surface text-muted"
-                    }`}
-                  >
-                    <s.icon className="h-[18px] w-[18px]" />
-                  </span>
-                  <span className="text-sm font-medium">{s.title}</span>
-                  <span className="-mt-1.5 hidden text-xs text-faint sm:block">{s.text}</span>
-                </div>
-                {i < steps.length - 1 && (
-                  <span className="mx-2 mb-6 h-px flex-1 border-t border-dashed border-line-strong sm:mb-10" />
-                )}
-              </li>
-            ))}
-          </ol>
-
-          <div id="upload" className="mt-10 scroll-mt-24">
-            <Uploader />
+          <div className="mt-10">
+            <HeroUpload />
           </div>
         </div>
       </section>

@@ -112,7 +112,89 @@ details[open] .chevron {
   animation: stripes 0.8s linear infinite;
 }
 
+/* Dotted paper texture, used inside the drop zone. */
+.dots-bg {
+  background-image: radial-gradient(rgb(20 19 30 / 0.13) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
+/* Shine sweep across accent text. */
+@keyframes shine {
+  0% { background-position: 100% center; }
+  100% { background-position: -100% center; }
+}
+.text-shine {
+  background: linear-gradient(110deg, #eb2d10 35%, #ff9a6b 50%, #eb2d10 65%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 4.5s linear infinite;
+}
+
+/* Border beam: a light streak that travels around a rounded card's border. */
+@keyframes border-beam {
+  to { offset-distance: 100%; }
+}
+.beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid transparent;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, transparent), linear-gradient(#000, #000);
+  mask-clip: padding-box, border-box;
+  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(transparent, transparent), linear-gradient(#000, #000);
+  -webkit-mask-clip: padding-box, border-box;
+  -webkit-mask-composite: source-in;
+}
+.beam::after {
+  content: "";
+  position: absolute;
+  width: 140px;
+  aspect-ratio: 1;
+  background: linear-gradient(to left, #eb2d10, rgb(235 45 16 / 0.45), transparent);
+  offset-path: inset(0 round 28px);
+  offset-anchor: 90% 50%;
+  animation: border-beam 8s linear infinite;
+  opacity: 0;
+}
+@supports (offset-path: inset(0 round 1px)) {
+  .beam::after { opacity: 1; }
+}
+.beam-slow::after {
+  width: 90px;
+  animation-duration: 14s;
+  animation-delay: -7s;
+  background: linear-gradient(to left, #7b63e6, rgb(123 99 230 / 0.4), transparent);
+}
+
+/* Signal running along a connector line toward the upload card. */
+@keyframes signal-ltr {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(260%); }
+}
+@keyframes signal-rtl {
+  from { transform: translateX(260%); }
+  to { transform: translateX(-100%); }
+}
+.signal { animation: signal-ltr 1.6s ease-in-out infinite; }
+.signal-rtl { animation: signal-rtl 1.6s ease-in-out infinite; }
+
+/* Soft pulse ring for the current step. */
+@keyframes ring {
+  0% { box-shadow: 0 0 0 0 rgb(235 45 16 / 0.35); }
+  100% { box-shadow: 0 0 0 12px rgb(235 45 16 / 0); }
+}
+.pulse-ring { animation: ring 1.8s ease-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .progress-stripes { animation: none; }
+  .progress-stripes,
+  .text-shine,
+  .beam::after,
+  .signal,
+  .signal-rtl,
+  .pulse-ring { animation: none; }
   html { scroll-behavior: auto; }
 }
