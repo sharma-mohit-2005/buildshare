@@ -1,15 +1,18 @@
 /* eslint-disable @next/next/no-img-element */
-import { AndroidIcon } from "./icons";
+import { AndroidIcon, AppleIcon } from "./icons";
 
 export function AppIcon({
   src,
   name,
   size = 56,
+  platform = "android",
 }: {
   src: string | null;
   name: string;
   size?: number;
+  platform?: "android" | "ios";
 }) {
+  const Fallback = platform === "ios" ? AppleIcon : AndroidIcon;
   const style = { width: size, height: size, borderRadius: size * 0.24 };
   if (src) {
     return (
@@ -26,7 +29,7 @@ export function AppIcon({
       style={style}
       className="grid shrink-0 place-items-center bg-ink text-cream"
     >
-      <AndroidIcon className="h-1/2 w-1/2" />
+      <Fallback className="h-1/2 w-1/2" />
     </span>
   );
 }

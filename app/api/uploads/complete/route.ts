@@ -23,6 +23,7 @@ import {
   type BuildMeta,
   type PendingUpload,
 } from "@/lib/meta";
+import { platformOf, type Provision } from "@/lib/platform";
 import { bucket, deleteKey, getJson, r2 } from "@/lib/r2";
 
 export const runtime = "nodejs";
@@ -38,8 +39,25 @@ type Body = {
     versionCode?: unknown;
     minSdk?: unknown;
     iconDataUrl?: unknown;
+    provision?: unknown;
   };
 };
+
+const PROVISION_TYPES: Provision["type"][] = ["ad-hoc", "enterprise", "development", "app-store"];
+
+/** Keeps only well-formed provisioning info sent by the browser. */
+function cleanProvision(value: unknown): Provision | null {
+  const p = value as Partial<Record<keyof Provision, unknown>> | null;
+  if (!p || !PROVISION_TYPES.includes(p.type as Provision["type"])) return null;
+  const devices = Number(p.devices);
+  const expires = typeof p.expiresAt === "string" ? new Date(p.expiresAt) : null;
+  return {
+    type: p.type as Provision["type"],
+    devices: Number.isInteger(devices) && devices >= 0 && devices < 100_000 ? devices : null,
+    expiresAt: expires && !isNaN(expires.getTime()) ? expires.toISOString() : null,
+    team: cleanText(p.team, 80) || null,
+  };
+}
 
 /** Finishes the multipart upload, checks the file really is a zip/APK, and saves the build. */
 export const POST = withErrors(async function POST(req: Request) {
@@ -83,7 +101,7 @@ export const POST = withErrors(async function POST(req: Request) {
     await deleteKey(pending.apkKey);
     await deleteKey(pendingKey(id));
     return error(
-      isZip ? "Uploaded file size does not match." : "This file is not a valid APK.",
+      isZip ? "Uploaded file size does not match." : "This file is not a valid APK or IPA.",
       400,
     );
   }
@@ -93,9 +111,13 @@ export const POST = withErrors(async function POST(req: Request) {
   const now = new Date();
   const adminToken = newAdminToken();
 
+  const platform = pending.platform ?? platformOf(pending.fileName) ?? "android";
+
   const meta: BuildMeta = {
     id,
-    appName: cleanText(app.appName, 80) || pending.fileName.replace(/\.apk$/i, ""),
+    platform,
+    provision: platform === "ios" ? cleanProvision(app.provision) : null,
+    appName: cleanText(app.appName, 80) || pending.fileName.replace(/\.(apk|ipa)$/i, ""),
     packageName: cleanText(app.packageName, 200) || null,
     versionName: cleanText(app.versionName, 50) || null,
     versionCode: cleanText(app.versionCode, 20) || null,

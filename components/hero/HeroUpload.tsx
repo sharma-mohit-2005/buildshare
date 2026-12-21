@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Uploader, type UploadStage } from "../Uploader";
 import {
   AndroidIcon,
+  AppleIcon,
   BoltIcon,
-  ChartIcon,
   CheckIcon,
   ClockIcon,
   LinkIcon,
@@ -20,22 +20,22 @@ type Feature = { label: string; text: string; icon: (p: { className?: string }) 
 
 const LEFT: Feature[] = [
   { label: "No login", text: "Devs and QA never sign up.", icon: ShieldIcon },
+  { label: "APK + IPA", text: "Android and iOS builds, one place.", icon: AppleIcon },
   { label: "Up to 500 MB", text: "Heavy debug builds fit.", icon: BoltIcon },
   { label: "1–14 day links", text: "Expired builds clean up daily.", icon: ClockIcon },
-  { label: "Auto app details", text: "Name, version, icon from the APK.", icon: AndroidIcon },
 ];
 
 const RIGHT: Feature[] = [
+  { label: "Auto app details", text: "Name, version, icon from the file.", icon: AndroidIcon },
   { label: "Link + QR code", text: "Scan it straight on the phone.", icon: QrIcon },
   { label: "Changelog", text: "QA knows what to test.", icon: NoteIcon },
-  { label: "Download count", text: "See if QA pulled the build.", icon: ChartIcon },
   { label: "Auto-retry uploads", text: "Bad Wi-Fi? Failed chunks re-send.", icon: UploadIcon },
 ];
 
 const ALL = [...LEFT, ...RIGHT];
 
 const STEPS = [
-  { title: "Upload", text: "Drop the APK", icon: UploadIcon },
+  { title: "Upload", text: "Drop the build", icon: UploadIcon },
   { title: "Get link", text: "Link + QR code", icon: LinkIcon },
   { title: "Share", text: "QA installs it", icon: SendIcon },
 ];
@@ -45,6 +45,7 @@ export function HeroUpload() {
   const [auto, setAuto] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
   const active = hovered ?? auto;
+  const done = stage === 3;
 
   // Rotate the highlighted feature, unless the visitor prefers reduced motion.
   useEffect(() => {
@@ -74,27 +75,30 @@ export function HeroUpload() {
         ))}
       </div>
 
+      {/* Once the link is ready, the result takes the full width so share + admin sit side by side. */}
       <div
         id="upload"
-        className="mt-8 scroll-mt-24 lg:mt-12 lg:grid lg:grid-cols-[258px_minmax(0,1fr)_258px] xl:grid-cols-[270px_minmax(0,1fr)_270px] lg:items-stretch"
+        className={`mt-8 scroll-mt-24 lg:mt-12 ${
+          done
+            ? "mx-auto max-w-4xl"
+            : "lg:grid lg:grid-cols-[258px_minmax(0,1fr)_258px] lg:items-stretch xl:grid-cols-[270px_minmax(0,1fr)_270px]"
+        }`}
       >
-        <FeatureColumn
-          side="left"
-          features={LEFT}
-          offset={0}
-          active={active}
-          onHover={setHovered}
-        />
+        {!done && (
+          <FeatureColumn side="left" features={LEFT} offset={0} active={active} onHover={setHovered} />
+        )}
         <div className="relative z-10">
           <Uploader onStageChange={onStageChange} />
         </div>
-        <FeatureColumn
-          side="right"
-          features={RIGHT}
-          offset={LEFT.length}
-          active={active}
-          onHover={setHovered}
-        />
+        {!done && (
+          <FeatureColumn
+            side="right"
+            features={RIGHT}
+            offset={LEFT.length}
+            active={active}
+            onHover={setHovered}
+          />
+        )}
       </div>
     </div>
   );

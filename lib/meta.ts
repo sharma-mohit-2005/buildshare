@@ -1,16 +1,24 @@
 import "server-only";
 import { createHash, timingSafeEqual } from "crypto";
 import { customAlphabet } from "nanoid";
+import type { Platform, Provision } from "./platform";
 import { deleteKey, getJson, listKeys, putJson } from "./r2";
 
-/** Public build record, stored as meta/{id}.json in R2. */
+/**
+ * Public build record, stored as meta/{id}.json in R2.
+ * Field names predate iOS support: `apkKey` is the build file for either platform,
+ * `packageName` is the bundle ID on iOS, `minSdk` is the minimum iOS version on iOS.
+ */
 export type BuildMeta = {
   id: string;
+  /** Missing on builds uploaded before iOS support: those are Android. */
+  platform?: Platform;
   appName: string;
   packageName: string | null;
   versionName: string | null;
   versionCode: string | null;
   minSdk: string | null;
+  provision?: Provision | null;
   iconDataUrl: string | null;
   fileName: string;
   apkKey: string;
@@ -27,6 +35,7 @@ export type PendingUpload = {
   id: string;
   uploadId: string;
   apkKey: string;
+  platform: Platform;
   fileName: string;
   size: number;
   expiresDays: number;
@@ -90,10 +99,14 @@ export async function deleteBuild(meta: BuildMeta): Promise<void> {
   await deleteKey(metaKey(meta.id));
 }
 
-/** "My App 1.2 (debug).apk" -> "My-App-1.2-debug.apk" */
+export const platformOfBuild = (meta: Pick<BuildMeta, "platform">): Platform =>
+  meta.platform ?? "android";
+
+/** "My App 1.2 (debug).apk" -> "My-App-1.2-debug.apk"; keeps .apk or .ipa. */
 export function safeFileName(name: string): string {
-  const base = name.replace(/\.apk$/i, "").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
-  return `${(base || "app").slice(0, 80)}.apk`;
+  const ext = /\.ipa$/i.test(name) ? ".ipa" : ".apk";
+  const base = name.replace(/\.(apk|ipa)$/i, "").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+  return `${(base || "app").slice(0, 80)}${ext}`;
 }
 
 /** Strips control characters and trims to a max length. */

@@ -12,8 +12,8 @@ import {
 const howItWorks = [
   {
     n: "1",
-    title: "Drop your APK",
-    text: "BuildShare reads the app name, version, package and icon from the APK right in your browser. Add a changelog and choose how long the link stays alive.",
+    title: "Drop your APK or IPA",
+    text: "BuildShare reads the app name, version, package and icon from the APK or IPA right in your browser. Add a changelog and choose how long the link stays alive.",
   },
   {
     n: "2",
@@ -23,12 +23,12 @@ const howItWorks = [
   {
     n: "3",
     title: "Send the link to QA",
-    text: "QA opens the link or scans the QR code on the test phone and taps Download. No account, no app to install first.",
+    text: "QA opens the link or scans the QR code on the test phone and taps Download (Android) or Install (iPhone). No account, no app to install first.",
   },
 ];
 
 const features = [
-  { icon: BoltIcon, title: "500 MB uploads", text: "Room for heavy debug builds. Your 300 MB APK fits easily." },
+  { icon: BoltIcon, title: "500 MB uploads", text: "Room for heavy debug builds. A 300 MB APK or IPA fits easily." },
   { icon: ShieldIcon, title: "No login", text: "No signup for devs or QA. Nothing to remember." },
   { icon: QrIcon, title: "Install link + QR", text: "Open on the phone directly, or scan from a laptop screen." },
   { icon: NoteIcon, title: "Changelog", text: "Tell QA what changed so they know what to test." },
@@ -39,7 +39,7 @@ const features = [
 const faqs = [
   {
     q: "Is there a size limit?",
-    a: "Each APK can be up to 500 MB. All builds together can use up to 9 GB, which keeps us inside Cloudflare R2's free 10 GB. If storage is full, wait for old builds to expire or delete one you uploaded.",
+    a: "Each APK or IPA can be up to 500 MB. All builds together can use up to 9 GB, which keeps us inside Cloudflare R2's free 10 GB. If storage is full, wait for old builds to expire or delete one you uploaded.",
   },
   {
     q: "How long do links work?",
@@ -58,8 +58,8 @@ const faqs = [
     a: "Android blocks APKs from unknown sources by default. On the phone, allow installs for the browser you downloaded with (Settings → Apps → Special access → Install unknown apps). If an older build signed with a different key is installed, uninstall it first.",
   },
   {
-    q: "Does it support iOS IPA files?",
-    a: "Not yet. BuildShare v1 is Android only.",
+    q: "Can I share iOS builds?",
+    a: "Yes. Upload an .ipa signed for Ad Hoc, Development or Enterprise distribution. Testers open the link in Safari on the iPhone and tap Install on iPhone. With Ad Hoc and Development builds, the iPhone's UDID must be in the build's provisioning profile; the install page shows the profile type and how many devices it covers.",
   },
 ];
 
@@ -77,7 +77,7 @@ export default function Home() {
             </span>
           </div>
           <h1 className="mt-6 text-center text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl">
-            Share Android builds
+            Share Android &amp; iOS builds
             <br />
             with QA{" "}
             <span className="relative inline-block whitespace-nowrap text-accent">
@@ -94,7 +94,7 @@ export default function Home() {
             .
           </h1>
           <p className="mx-auto mt-7 max-w-xl text-center text-base text-muted sm:text-lg">
-            Upload an APK, get an install link and QR code, send it to your testers. Your own
+            Upload an APK or IPA, get an install link and QR code, send it to your testers. Your own
             team tool, so it&apos;s up when you need it.
           </p>
 

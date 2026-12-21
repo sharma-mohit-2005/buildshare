@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { looksLikeZip, readApkInfo, type ApkInfo } from "@/lib/apk";
+import { looksLikeZip, readAppInfo, type AppInfo as ApkInfo } from "@/lib/apk";
+import { ACCEPTED_EXTENSIONS, PLATFORMS, PROVISION_LABEL, platformOf } from "@/lib/platform";
 import {
   DEFAULT_EXPIRY_DAYS,
   EXPIRY_OPTIONS,
@@ -16,7 +17,7 @@ import { addMyUpload } from "@/lib/my-uploads";
 import { AppIcon } from "./AppIcon";
 import { CopyField } from "./CopyField";
 import { QrCode } from "./QrCode";
-import { AndroidIcon, CheckIcon, ClockIcon, UploadIcon } from "./icons";
+import { AndroidIcon, AppleIcon, CheckIcon, ClockIcon, LinkIcon, ShieldIcon, UploadIcon } from "./icons";
 
 type Phase =
   | { kind: "idle" }
@@ -56,8 +57,12 @@ export function Uploader({ onStageChange }: { onStageChange?: (stage: UploadStag
 
   const pickFile = useCallback(async (file: File | undefined) => {
     if (!file) return;
-    if (!/\.apk$/i.test(file.name)) {
-      return setPhase({ kind: "error", message: "Only .apk files are supported. Pick an Android APK." });
+    const platform = platformOf(file.name);
+    if (!platform) {
+      return setPhase({
+        kind: "error",
+        message: "Only .apk (Android) and .ipa (iOS) files are supported.",
+      });
     }
     if (file.size > MAX_FILE_SIZE) {
       return setPhase({
@@ -66,10 +71,13 @@ export function Uploader({ onStageChange }: { onStageChange?: (stage: UploadStag
       });
     }
     if (!(await looksLikeZip(file))) {
-      return setPhase({ kind: "error", message: "This file is not a valid APK (it isn't a zip archive)." });
+      return setPhase({
+        kind: "error",
+        message: `This file is not a valid ${platform === "ios" ? "IPA" : "APK"} (it isn't a zip archive).`,
+      });
     }
     setPhase({ kind: "reading", file });
-    const info = await readApkInfo(file);
+    const info = await readAppInfo(file, platform);
     setPhase({ kind: "ready", file, info });
   }, []);
 
@@ -116,7 +124,7 @@ export function Uploader({ onStageChange }: { onStageChange?: (stage: UploadStag
       });
       uploadIdRef.current = null;
 
-      const appName = info?.appName || file.name.replace(/\.apk$/i, "");
+      const appName = info?.appName || file.name.replace(/\.(apk|ipa)$/i, "");
       addMyUpload({
         id: done.id,
         adminToken: done.adminToken,
@@ -150,7 +158,7 @@ export function Uploader({ onStageChange }: { onStageChange?: (stage: UploadStag
       <input
         ref={inputRef}
         type="file"
-        accept=".apk,application/vnd.android.package-archive"
+        accept={`${ACCEPTED_EXTENSIONS},application/vnd.android.package-archive`}
         className="hidden"
         onChange={(e) => pickFile(e.target.files?.[0])}
       />
@@ -177,13 +185,23 @@ export function Uploader({ onStageChange }: { onStageChange?: (stage: UploadStag
           }`}
         >
           <span className="dots-bg pointer-events-none absolute inset-2 -z-10 rounded-[18px] [mask-image:radial-gradient(70%_70%_at_50%_50%,black,transparent)]" aria-hidden="true" />
-          <span className="grid h-16 w-16 place-items-center rounded-2xl bg-ink text-cream shadow-[0_10px_24px_-10px_rgb(20_19_30/0.6)] transition group-hover:-translate-y-0.5">
-            <AndroidIcon className="h-8 w-8" />
+          <span className="flex items-center gap-3">
+            <span className="grid h-16 w-16 -rotate-6 place-items-center rounded-2xl bg-ink text-cream shadow-[0_10px_24px_-10px_rgb(20_19_30/0.6)] transition group-hover:-translate-y-1 group-hover:-rotate-12">
+              <AndroidIcon className="h-8 w-8" />
+            </span>
+            <span className="grid h-16 w-16 rotate-6 place-items-center rounded-2xl border border-line bg-surface text-ink shadow-[0_10px_24px_-12px_rgb(20_19_30/0.45)] transition group-hover:-translate-y-1 group-hover:rotate-12">
+              <AppleIcon className="h-8 w-8" />
+            </span>
           </span>
-          <p className="mt-5 text-lg font-semibold">Drag and drop your .apk here</p>
-          <p className="mt-1.5 text-sm text-muted">or click to browse · up to {formatBytes(MAX_FILE_SIZE)}</p>
+          <p className="mt-5 text-lg font-semibold">
+            Drag and drop your <span className="font-mono text-accent">.apk</span> or{" "}
+            <span className="font-mono text-accent">.ipa</span> here
+          </p>
+          <p className="mt-1.5 text-sm text-muted">
+            Android or iOS · or click to browse · up to {formatBytes(MAX_FILE_SIZE)}
+          </p>
           <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink">
-            <UploadIcon className="h-4 w-4" /> Browse APK file
+            <UploadIcon className="h-4 w-4" /> Browse build file
           </span>
         </div>
       )}
@@ -212,7 +230,7 @@ export function Uploader({ onStageChange }: { onStageChange?: (stage: UploadStag
                   onChange={(e) => setChangelog(e.target.value)}
                   maxLength={MAX_CHANGELOG_LENGTH}
                   rows={4}
-                  placeholder={"Fixed login crash on Android 14\nNew onboarding screens\nPoints to staging API"}
+                  placeholder={"Fixed login crash on startup\nNew onboarding screens\nPoints to staging API"}
                   className="w-full resize-y rounded-xl border border-line bg-bg px-3.5 py-3 text-sm leading-relaxed outline-none placeholder:text-faint focus:border-accent/60"
                 />
               </label>
@@ -308,10 +326,13 @@ export function Uploader({ onStageChange }: { onStageChange?: (stage: UploadStag
 }
 
 function FileSummary({ file, info }: { file: File; info: ApkInfo | null }) {
-  const name = info?.appName || file.name.replace(/\.apk$/i, "");
+  const platform = platformOf(file.name) ?? "android";
+  const p = PLATFORMS[platform];
+  const name = info?.appName || file.name.replace(/\.(apk|ipa)$/i, "");
+  const provision = info?.provision;
   return (
     <div className="flex items-center gap-4 rounded-2xl border border-line bg-bg p-4">
-      <AppIcon src={info?.iconDataUrl ?? null} name={name} size={56} />
+      <AppIcon src={info?.iconDataUrl ?? null} name={name} size={56} platform={platform} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate text-base font-semibold">{name}</span>
@@ -321,13 +342,20 @@ function FileSummary({ file, info }: { file: File; info: ApkInfo | null }) {
               {info.versionCode ? ` (${info.versionCode})` : ""}
             </span>
           )}
+          <span className="rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold text-sand-ink">{p.label}</span>
+          {provision && (
+            <span className="rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-mint-ink">
+              {PROVISION_LABEL[provision.type]}
+              {provision.devices !== null ? ` · ${provision.devices} devices` : ""}
+            </span>
+          )}
         </div>
         <div className="mt-1 truncate font-mono text-xs text-muted">
           {info?.packageName ?? file.name}
         </div>
         <div className="mt-1 text-xs text-faint">
           {formatBytes(file.size)}
-          {info?.minSdk ? ` · min SDK ${info.minSdk}` : ""}
+          {info?.minSdk ? ` · ${p.minOsLabel.toLowerCase()} ${info.minSdk}` : ""}
           {!info && " · couldn't read app details, the file name will be used"}
         </div>
       </div>
@@ -410,34 +438,74 @@ function Result({
       </div>
 
       {origin && (
-        <div className="mt-6 grid gap-6 sm:grid-cols-[1fr_auto] sm:items-start">
-          <div className="space-y-4">
-            <CopyField label="Install link: send this to QA" value={installUrl} />
-            <CopyField label="Admin link: keep it to delete this build" value={adminUrl} />
-            <p className="text-xs text-faint">
-              The admin link is also saved in this browser under Builds → Uploaded from this browser.
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
+        <>
+          <div className="mt-6 grid gap-3 md:grid-cols-2">
+            {/* Left half: what goes to QA. */}
+            <section className="flex flex-col rounded-3xl border border-line bg-bg p-4">
+              <h3 className="flex items-center gap-2 text-sm font-bold">
+                <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-white">
+                  <LinkIcon className="h-4 w-4" />
+                </span>
+                Share build
+              </h3>
+              <p className="mt-1 text-xs text-muted">Send this link to QA.</p>
+              <div className="mt-3">
+                <CopyField value={installUrl} />
+              </div>
+              <div className="mt-4 flex flex-1 items-center gap-3">
+                <QrCode value={installUrl} size={96} />
+                <span className="text-xs leading-relaxed text-muted">
+                  Scan on the test phone to open the install page.
+                </span>
+              </div>
               <Link
                 href={`/b/${id}`}
-                className="rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink hover:bg-accent-strong"
+                className="mt-4 rounded-full bg-accent px-4 py-2.5 text-center text-sm font-semibold text-accent-ink hover:bg-accent-strong"
               >
                 Open install page
               </Link>
-              <button
-                type="button"
-                onClick={onAnother}
-                className="rounded-full border border-line px-4 py-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-text"
+            </section>
+
+            {/* Right half: only for the uploader. */}
+            <section className="flex flex-col rounded-3xl border border-line bg-bg p-4">
+              <h3 className="flex items-center gap-2 text-sm font-bold">
+                <span className="grid h-7 w-7 place-items-center rounded-lg bg-ink text-cream">
+                  <ShieldIcon className="h-4 w-4" />
+                </span>
+                Admin link
+              </h3>
+              <p className="mt-1 text-xs text-muted">Only for you. Don&apos;t share it.</p>
+              <div className="mt-3">
+                <CopyField value={adminUrl} />
+              </div>
+              <ul className="mt-4 flex-1 space-y-2 text-xs leading-relaxed text-muted">
+                <li className="flex gap-2">
+                  <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                  Delete this build any time from the admin link.
+                </li>
+                <li className="flex gap-2">
+                  <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                  Also saved in this browser under Builds → Uploaded from this browser.
+                </li>
+              </ul>
+              <Link
+                href={`/b/${id}?admin=${adminToken}`}
+                className="mt-4 rounded-full border border-line px-4 py-2.5 text-center text-sm font-semibold text-text hover:bg-surface"
               >
-                Upload another build
-              </button>
-            </div>
+                Manage build
+              </Link>
+            </section>
           </div>
-          <div className="flex flex-col items-center gap-2">
-            <QrCode value={installUrl} size={156} />
-            <span className="text-xs text-muted">Scan on the test phone</span>
+          <div className="mt-4 text-center">
+            <button
+              type="button"
+              onClick={onAnother}
+              className="rounded-full px-4 py-2 text-sm font-semibold text-muted hover:bg-surface-2 hover:text-text"
+            >
+              Upload another build
+            </button>
           </div>
-        </div>
+        </>
       )}
     </div>
   );
